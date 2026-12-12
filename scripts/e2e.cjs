@@ -24,6 +24,7 @@ const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!o
   const lastStatus = () => page.locator('[role=status]').first().innerText().catch(() => '');
 
   const axe = async (where) => {
+    await page.waitForTimeout(400); // let the 200 ms screen fade finish, or colours are measured half-faded
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     check(bad.length === 0, `accessibility (${where})${bad.length ? ': ' + bad.map((v) => `${v.id} ×${v.nodes.length}`).join(', ') : ''}`);
