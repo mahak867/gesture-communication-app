@@ -2,6 +2,7 @@
 
 import { useGlove } from '../hooks/useGlove';
 import { SHAPES } from '../lib/simulator';
+import { Icon } from './Icon';
 
 /** Hand-shape buttons that drive the demo glove — only shown when it is active. */
 export function DemoPad({ compact = false }: { compact?: boolean }) {
@@ -9,8 +10,8 @@ export function DemoPad({ compact = false }: { compact?: boolean }) {
   if (!demo) return null;
   return (
     <section aria-label="Demo glove" className="rounded-2xl border-[1.5px] border-dashed border-[var(--line)] p-3">
-      <p className="mb-2 text-[0.82em] font-semibold text-[var(--muted)]">
-        ✨ Demo glove — tap a hand shape to perform it (adds realistic sensor noise and tremor)
+      <p className="mb-2 flex items-center gap-1.5 text-[0.82em] font-semibold text-[var(--muted)]">
+        <Icon name="sparkles" className="shrink-0" /> Demo glove — tap a hand shape to perform it (adds realistic sensor noise and tremor)
       </p>
       <div className={`grid gap-2 ${compact ? 'grid-cols-4' : 'grid-cols-4 sm:grid-cols-8'}`}>
         {SHAPES.map((s) => (

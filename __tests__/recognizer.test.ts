@@ -85,6 +85,15 @@ describe('few-shot recognition', () => {
     expect(classify(record('ily', 1)[0], templates.filter((t) => t.id !== 'ily')).id).toBeNull();
   });
 
+  it('names the nearest sign even when it refuses, so the screen can explain why', () => {
+    const refused = classify(record('ily', 1)[0], templates);
+    expect(refused.id).toBeNull();
+    expect(ids).toContain(refused.closest);
+    const accepted = classify(record('fist', 1)[0], templates);
+    expect(accepted.closest).toBe('fist');
+    expect(accepted.runnerUp).not.toBe('fist');
+  });
+
   it('leave-one-out evaluation reports high accuracy', () => {
     const r = evaluate(templates);
     const correct = Object.values(r).reduce((a, b) => a + b.correct, 0);

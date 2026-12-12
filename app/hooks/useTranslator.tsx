@@ -14,6 +14,8 @@ export interface Recognition {
   at: number;
   sign: Sign | null; // null = not recognised
   confidence: number;
+  /** The next-closest known sign, so the screen can show why it decided (or refused). */
+  runnerUp: Sign | null;
 }
 
 interface TranslatorState {
@@ -81,7 +83,8 @@ export function TranslatorProvider({ children }: { children: ReactNode }) {
       const templates = active.signs.map((s) => ({ id: s.id, samples: s.samples }));
       const m = classify(seg, templates, settings.strictness);
       const sign = active.signs.find((s) => s.id === m.id) ?? null;
-      setLast({ at: Date.now(), sign, confidence: m.confidence });
+      const runnerUp = active.signs.find((s) => s.id === (sign ? m.runnerUp : m.closest)) ?? null;
+      setLast({ at: Date.now(), sign, confidence: m.confidence, runnerUp });
 
       if (!sign) {
         buzz(25); // short tick: "seen, not understood"

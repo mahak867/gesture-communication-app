@@ -33,7 +33,7 @@ export function ProfilesPanel() {
             onClick={() => select(p.id)}
           >
             <span>{p.name}</span>
-            <span className="text-[0.8em] opacity-80">{p.signs.length} signs</span>
+            <span className="text-[0.8em] font-medium">{p.signs.length} signs</span>
           </button>
         ))}
       </div>

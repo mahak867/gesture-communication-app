@@ -1,10 +1,13 @@
 // End-to-end test of the real app in Chromium, driven by the built-in demo glove.
 //   npm run build && npm start &   then   npm run e2e   (E2E_URL defaults to http://localhost:3000)
-// Covers: demo glove → calibrate → teach signs → translate → reject unknown →
-// emergency alarm → hands-free board navigation, with zero console errors.
+// Covers: guided tour → demo glove → calibrate → teach signs → translate → reject unknown →
+// emergency alarm → Help from every screen → hands-free board navigation → accessibility
+// (axe, WCAG 2 A/AA, serious and critical issues) with zero console errors.
 // CommonJS on purpose: resolves a globally installed Playwright as well as a local one.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium, devices } = require('playwright');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { default: AxeBuilder } = require('@axe-core/playwright');
 
 const URL = process.env.E2E_URL || 'http://localhost:3000';
 const failures = [];
@@ -20,8 +23,38 @@ const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!o
   const perform = async (shape, wait = 2100) => { await btn(`Perform ${shape}`).click(); await page.waitForTimeout(wait); };
   const lastStatus = () => page.locator('[role=status]').first().innerText().catch(() => '');
 
+  const axe = async (where) => {
+    await page.waitForTimeout(400); // let the 200 ms screen fade finish, or colours are measured half-faded
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    check(bad.length === 0, `accessibility (${where})${bad.length ? ': ' + bad.map((v) => `${v.id} ×${v.nodes.length}`).join(', ') : ''}`);
+    for (const v of bad) for (const n of v.nodes) console.log(`    ${v.id}: ${n.target.join(' ')} — ${n.failureSummary.replace(/\s+/g, ' ')}`);
+  };
+  // The page must never be wider than the phone: sideways overflow breaks the fixed tab bar.
+  const noOverflow = async (where) => {
+    const r = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      const wide = [...document.querySelectorAll('body *')]
+        .filter((el) => el.getBoundingClientRect().right > w + 1)
+        .slice(0, 5)
+        .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 3).join('.')} (${Math.round(el.getBoundingClientRect().right)}px)`);
+      return { w, sw: document.documentElement.scrollWidth, wide };
+    });
+    check(r.sw <= r.w, `no sideways overflow on ${where}${r.sw > r.w ? `: ${r.sw}px > ${r.w}px; ${r.wide.join(', ')}` : ''}`);
+  };
+
   await page.goto(URL);
-  await btn('✨ Use demo glove').click();
+  await axe('first screen');
+
+  // Guided tour: starts from the first screen and moves on by itself as the app state changes.
+  await btn('Guided tour').click();
+  const tour = page.getByRole('region', { name: 'Guided tour' });
+  check(await tour.getByText('Step 1 of 5').isVisible(), 'guided tour opens at step 1');
+  await tour.getByRole('button', { name: 'Use demo glove' }).click();
+  await tour.getByText('Step 2 of 5').waitFor({ timeout: 3000 });
+  check(true, 'tour advances when the demo glove connects');
+  await tour.getByRole('button', { name: 'End tour' }).click();
+  check((await tour.count()) === 0, 'tour can be ended');
   check(await page.getByText('Demo glove').first().isVisible(), 'demo glove connects');
 
   await btn('Go to Signs').click();
@@ -68,7 +101,18 @@ const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!o
   const history = JSON.parse(await page.evaluate(() => localStorage.getItem('gt.history') || '[]'));
   check(history.map((h) => h.text).join('|').includes('Yes'), 'spoken messages are kept in history');
 
-  await btn('Board').click();
+  // Help must be one tap away on every screen, not only where the quick answers are.
+  for (const screen of ['Translate', 'Signs', 'Board', 'History', 'Settings']) {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: screen }).click();
+    await noOverflow(screen);
+    if (screen === 'Settings') await axe('settings');
+    await btn('Call for help now').click();
+    const raised = await page.getByRole('alertdialog').isVisible();
+    await page.getByText('I’m here').click();
+    check(raised, `Help works in one tap from ${screen}`);
+  }
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Board' }).click();
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await perform('Wave');
   const focused = await page.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-scan'));

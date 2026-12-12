@@ -100,6 +100,8 @@ button, a, [role='button'] {
 }
 .key:active { transform: scale(0.97); }
 .key:disabled { opacity: 0.55; }
+/* Nothing to undo or clear yet: quieter, but text keeps full contrast (no opacity). */
+.key--dim { color: var(--muted); border-style: dashed; box-shadow: none; }
 .key:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
 
 .key--yes    { background: var(--yes);    border-color: transparent; color: #fff; }
@@ -149,7 +151,11 @@ button, a, [role='button'] {
 .tab:active { transform: scale(0.95); }
 .tab[aria-current='page'] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .tab:focus-visible { outline: 4px solid var(--focus); outline-offset: 1px; }
-.tab-icon { font-size: 1.55em; line-height: 1; }
+.tab-icon { font-size: 1.5em; transition: transform 200ms var(--ease-out); }
+.tab[aria-current='page'] .tab-icon { transform: translateY(-1px) scale(1.06); }
+
+/* Line icons in the chrome. Sized by font-size so they scale with the text-size setting. */
+.icon { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; vertical-align: -0.14em; }
 
 .icon-btn {
   display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
@@ -168,6 +174,19 @@ button, a, [role='button'] {
 .pill:active { transform: scale(0.97); }
 .pill:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
 .pill--cta { background: var(--accent); color: #fff; border-color: transparent; }
+/* Always-visible emergency button: one tap from every screen. */
+.pill--urgent { background: var(--urgent); color: #fff; border-color: transparent; min-height: 52px; padding: 0 14px; gap: 6px; }
+.pill--urgent:hover { filter: brightness(1.06); }
+
+/* Public-demo banner and guided tour */
+.demo-banner { background: var(--tint-needs); color: var(--fg); border: 1.5px solid color-mix(in srgb, var(--accent) 25%, var(--line)); }
+.tour {
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+  opacity: 1; transform: translateY(0);
+  transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(12px); }
+}
+.tour-bar { transition: transform 300ms var(--ease-out); }
 .dot { width: 10px; height: 10px; border-radius: 99px; background: var(--muted); }
 .dot--on { background: var(--yes); box-shadow: 0 0 0 4px color-mix(in srgb, var(--yes) 25%, transparent); }
 .dot--busy { background: var(--focus); }
@@ -190,8 +209,20 @@ button, a, [role='button'] {
   @starting-style { opacity: 0; }
 }
 
-.alarm-pulse { animation: alarm 1.2s ease-in-out infinite; }
-@keyframes alarm { 50% { background-color: color-mix(in srgb, var(--urgent) 80%, #000); } }
+/* Slow, low-contrast breathing: about one change every 2 s, far below the 3-flashes-a-second
+   seizure threshold (WCAG 2.3.1). Removed entirely under reduced motion. */
+.alarm-pulse { animation: alarm 2s ease-in-out infinite; }
+@keyframes alarm { 50% { background-color: color-mix(in srgb, var(--urgent) 82%, #000); } }
+
+/* Recognised sign: settles in from 96% once; the confidence bar fills to its value. */
+.sign-in { animation: sign-in 240ms var(--ease-out) both; }
+@keyframes sign-in { from { opacity: 0; transform: scale(0.96); } }
+.confidence-fill { transform: scaleX(var(--to, 0)); animation: fill 320ms var(--ease-out) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+
+/* Speak button nudges once after a sign is understood. Never loops. */
+.nudge-once { animation: nudge 360ms var(--ease-out) 1; }
+@keyframes nudge { 40% { transform: scale(1.04); } }
 
 /* Scanning / glove highlight must be unmistakable from across a room. */
 :root[data-scanning='true'] [data-scan]:focus,
@@ -206,6 +237,8 @@ button, a, [role='button'] {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .key, .tab, .pill, .icon-btn, .overlay, .sheet, .fade-in { transition: opacity 150ms ease, background-color 150ms ease; transform: none !important; }
-  .alarm-pulse { animation: none; }
+  .key, .tab, .pill, .icon-btn, .overlay, .sheet, .fade-in, .tour { transition: opacity 150ms ease, background-color 150ms ease; transform: none !important; }
+  .tab-icon, .tour-bar { transition: none; }
+  .tab[aria-current='page'] .tab-icon { transform: none; }
+  .alarm-pulse, .sign-in, .nudge-once, .confidence-fill { animation: none; }
 }

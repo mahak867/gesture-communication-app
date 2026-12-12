@@ -3,6 +3,7 @@
 import { useApp } from '../hooks/useApp';
 import { QUICK } from '../lib/vocab';
 import { Key } from './Key';
+import { Icon } from './Icon';
 
 export function MessageBar({ onShow }: { onShow: () => void }) {
   const { message, setMessage, say, settings } = useApp();
@@ -18,24 +19,24 @@ export function MessageBar({ onShow }: { onShow: () => void }) {
         {message || <span className="font-normal text-[var(--muted)]">{hi ? 'अपना संदेश यहाँ बनाइए…' : 'Your message appears here…'}</span>}
       </output>
       <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2">
-        <Key label="Speak message" variant="accent" className="py-3 text-[1.05em]" onActivate={() => say(message)}>
-          <span aria-hidden>🔊</span> {hi ? 'बोलें' : 'Speak'}
+        <Key label="Speak message" variant="accent" className="flex items-center justify-center gap-2 py-3 text-[1.05em]" onActivate={() => say(message)}>
+          <Icon name="volume-2" className="text-[1.15em]" /> {hi ? 'बोलें' : 'Speak'}
         </Key>
-        <Key label="Show message to the other person" variant="soft" className="py-3" onActivate={onShow}>
-          <span aria-hidden className="block text-[1.2em] leading-none">🪧</span>
+        <Key label="Show message to the other person" variant="soft" className="flex flex-col items-center gap-1 py-3" onActivate={onShow}>
+          <Icon name="presentation" className="text-[1.2em]" />
           <span className="text-[0.75em]">{hi ? 'दिखाएँ' : 'Show'}</span>
         </Key>
         <Key
           label="Delete last word"
           variant="soft"
-          className={`py-3 ${empty ? 'opacity-50' : ''}`}
+          className={`flex flex-col items-center gap-1 py-3 ${empty ? 'key--dim' : ''}`}
           onActivate={() => setMessage((m) => m.trimEnd().replace(/\S+$/u, ''))}
         >
-          <span aria-hidden className="block text-[1.2em] leading-none">⌫</span>
+          <Icon name="delete" className="text-[1.2em]" />
           <span className="text-[0.75em]">{hi ? 'शब्द' : 'Word'}</span>
         </Key>
-        <Key label="Clear message" variant="soft" className={`py-3 ${empty ? 'opacity-50' : ''}`} onActivate={() => setMessage('')}>
-          <span aria-hidden className="block text-[1.2em] leading-none">✕</span>
+        <Key label="Clear message" variant="soft" className={`flex flex-col items-center gap-1 py-3 ${empty ? 'key--dim' : ''}`} onActivate={() => setMessage('')}>
+          <Icon name="x" className="text-[1.2em]" />
           <span className="text-[0.75em]">{hi ? 'साफ़' : 'Clear'}</span>
         </Key>
       </div>
@@ -49,18 +50,18 @@ export function QuickBar() {
   const hi = settings.lang === 'hi';
   return (
     <nav aria-label="Quick answers" className="grid grid-cols-[1.3fr_1.3fr_1fr_1fr] gap-2">
-      <Key label={t('yes')} variant="yes" className="py-4 text-[1.5em]" onActivate={() => say(t('yes'))}>
-        <span aria-hidden>👍</span> {t('yes')}
+      <Key label={t('yes')} variant="yes" className="flex items-center justify-center gap-2 py-4 text-[1.5em]" onActivate={() => say(t('yes'))}>
+        <Icon name="thumbs-up" /> {t('yes')}
       </Key>
-      <Key label={t('no')} variant="no" className="py-4 text-[1.5em]" onActivate={() => say(t('no'))}>
-        <span aria-hidden>👎</span> {t('no')}
+      <Key label={t('no')} variant="no" className="flex items-center justify-center gap-2 py-4 text-[1.5em]" onActivate={() => say(t('no'))}>
+        <Icon name="thumbs-down" /> {t('no')}
       </Key>
-      <Key label={t('maybe')} className="py-2 text-[0.85em] leading-tight" onActivate={() => say(t('maybe'))}>
-        <span aria-hidden className="block text-[1.5em]">🤔</span>
+      <Key label={t('maybe')} className="flex flex-col items-center gap-1 py-2 text-[0.85em] leading-tight" onActivate={() => say(t('maybe'))}>
+        <Icon name="circle-help" className="text-[1.5em]" />
         {hi ? 'पता नहीं' : 'Not sure'}
       </Key>
-      <Key label={t('help')} variant="urgent" className="py-2 text-[0.95em]" onActivate={() => say(t('help'), { urgent: true })}>
-        <span aria-hidden className="block text-[1.5em]">🚨</span>
+      <Key label={t('help')} variant="urgent" className="flex flex-col items-center gap-1 py-2 text-[0.95em]" onActivate={() => say(t('help'), { urgent: true })}>
+        <Icon name="siren" className="text-[1.5em]" />
         {hi ? 'मदद' : 'Help'}
       </Key>
     </nav>
