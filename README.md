@@ -1,14 +1,14 @@
 <div align="center">
 
-# 🧤 GestureTalk
+# GestureTalk
 
 ### A sensor glove that learns *your* signs and speaks for you
 
 **For people who have lost their voice to ALS/MND, stroke, cerebral palsy, a tracheostomy or a ventilator.**
 No sign language needed. Teach the glove a movement you *can* make, and it says the words you choose.
 
-[![Tests](https://img.shields.io/badge/tests-46%20unit%20%2B%2016%20e2e-17803d?style=flat-square)](#testing)
-[![Recognition](https://img.shields.io/badge/wrong--sign%20rate-0%25%20(simulated)-2457c5?style=flat-square)](#performance)
+[![Tests](https://img.shields.io/badge/tests-54%20unit%20%2B%2026%20e2e-17803d?style=flat-square)](#testing)
+[![Demo glove](https://img.shields.io/badge/demo%20glove-results%20in%20README-2457c5?style=flat-square)](#performance)
 [![Hardware](https://img.shields.io/badge/glove-~%E2%82%B94%2C000%20open%20hardware-c2321f?style=flat-square)](hardware/glove/README.md)
 [![Offline](https://img.shields.io/badge/works-offline-555?style=flat-square)](#privacy-and-safety)
 [![License](https://img.shields.io/badge/license-MIT-555?style=flat-square)](LICENSE)
@@ -59,6 +59,8 @@ GestureTalk turns **whatever hand movement a person can still make** into speech
 3. **Talk**: sign, and the app shows the words in large text, speaks them aloud, and raises an alarm for emergencies.
 
 It runs on any phone or tablet browser, works offline, and the glove costs about ₹4,000 in parts.
+
+When it can't tell a sign apart, it says so and names the nearest sign it considered, instead of guessing. A red **Help** button sits in the header on every screen, so an emergency is always one tap away.
 
 The glove can also drive the whole app hands-free: *next* and *select* signs move a highlight through the touch phrase boards and press buttons. A carer button on the glove's wrist pod stops an alarm or speaks the current sentence.
 
@@ -155,7 +157,7 @@ Measured with `npm run benchmark` ([`scripts/benchmark.bench.ts`](scripts/benchm
 
 When it is unsure, GestureTalk asks for a retry rather than saying the wrong thing. In a hospital, a missed "yes" is an inconvenience, but a false "yes" can be harm.
 
-> ⚠️ **These numbers come from the simulated demo glove** (realistic sensor noise and adjustable tremor), not from patients. They show the pipeline behaves as designed. Real-world accuracy has to be measured in supervised trials with real users. The tremor results vary a little between runs because the simulation is random.
+> **These numbers come from the simulated demo glove** (realistic sensor noise and adjustable tremor), not from patients. They show the pipeline behaves as designed. Real-world accuracy has to be measured in supervised trials with real users. The tremor results vary a little between runs because the simulation is random.
 
 ## The glove (hardware)
 
@@ -200,13 +202,17 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000, then:
+Open http://localhost:3000, then tap **Guided tour** for a one-minute walk-through, or do it yourself:
 
 1. Tap **Connect glove → Try the demo glove**. (Use Chrome or Edge for a real glove: they support Web Bluetooth.)
 2. Go to **Signs → Calibrate glove**, then **Teach a sign**. Use the demo hand-shape buttons to perform signs.
 3. Go back to **Translate** and sign.
 
-Optional: local AI sentence suggestions on the keyboard need [Ollama](https://ollama.com). Copy `.env.example` to `.env.local` and turn it on in **Settings**.
+Optional: local AI sentence suggestions on the keyboard need [Ollama](https://ollama.com). Copy `.env.example` to `.env.local` and turn it on in **Settings**. When the server can't reach an Ollama instance (for example on a public host), the app hides the option and says why.
+
+### Public demo deploy
+
+The app needs no keys or database, so a demo deploy is a plain Next.js deploy (Vercel works as is). Set `NEXT_PUBLIC_DEMO_MODE=1` to show a banner that says the glove is simulated and to offer the guided tour from every visit. Leave `OLLAMA_URL` unset there; AI suggestions switch themselves off.
 
 ## Project structure
 
@@ -219,13 +225,14 @@ app/
 │   ├── profiles.ts         People, signs, starter vocabulary, validation
 │   ├── simulator.ts        Demo glove (hand shapes, noise, tremor)
 │   ├── vocab.ts            Touch-board phrases (English / हिन्दी), pain scale
+│   ├── tour.ts             Guided-tour steps, derived from app state
 │   └── prediction.ts       Offline word prediction for the keyboard
 ├── hooks/
 │   ├── useGlove.tsx        Web Bluetooth + demo glove, auto-reconnect
 │   ├── useProfiles.tsx     Profiles, signs, backup/restore
 │   ├── useTranslator.tsx   Recognition → sentence, actions, learn-from-use
 │   └── useSegments.ts      Shared frame → segment pipeline
-├── components/             Translate, Signs, RecordSign, Calibrate, Board, …
+├── components/             Translate, Signs, RecordSign, Calibrate, Board, Tour, Icon, …
 └── api/suggest/            Optional local-AI sentence suggestions
 hardware/glove/             Build guide, schematic, firmware, enclosure
 scripts/benchmark.bench.ts  Recognition benchmark → docs/benchmark.json
@@ -251,10 +258,10 @@ npm run benchmark
 
 | Suite | What it proves |
 |---|---|
-| **46 unit tests** (Vitest) | Segmentation (one segment per sign, silence at rest), few-shot recognition of every taught sign, thumb up vs down by orientation, rejection of untaught signs, leave-one-out accuracy, sentence and action logic, learn-from-use rules, calibration with paralysed or broken fingers, profile validation for imported files, word prediction (including Hindi) |
+| **54 unit tests** (Vitest) | Segmentation (one segment per sign, silence at rest), few-shot recognition of every taught sign, thumb up vs down by orientation, rejection of untaught signs (and naming the nearest sign so the screen can explain the refusal), leave-one-out accuracy, guided-tour progress, AI-suggestion availability detection, sentence and action logic, learn-from-use rules, calibration with paralysed or broken fingers, profile validation for imported files, word prediction (including Hindi) |
 | **Firmware host tests** (g++) | Frame packing, sensor unit conversions, battery %, `BUZZ` command parsing, sensor-fault detection. The full sketch is also compiled with `-Wall -Werror` against stand-in Arduino/BLE headers |
 | **Firmware ↔ app compatibility** | Byte sequences produced by the firmware's own C++ packing code must decode identically in the app's TypeScript, and re-encode byte-for-byte |
-| **16 end-to-end checks** (Chromium) | The real app with the demo glove: calibrate → teach 5 signs → translate → reject an unknown sign → emergency alarm and acknowledge → history → hands-free board navigation, with zero console errors |
+| **26 end-to-end checks** (Chromium) | The real app with the demo glove: guided tour → calibrate → teach 5 signs → translate → reject an unknown sign → emergency alarm and acknowledge → Help in one tap from all five screens → history → hands-free board navigation → axe accessibility scan (WCAG 2 A/AA, no serious or critical issues), with zero console errors |
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs all four on every push: type-check, lint, unit tests, build, firmware tests (including a check that the reference vectors are up to date), and the end-to-end run.
 

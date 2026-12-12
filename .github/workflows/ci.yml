@@ -41,7 +41,7 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - run: npm install --no-save playwright@1.63.0
+      - run: npm install --no-save playwright@1.63.0 @axe-core/playwright@4.14.1
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: Start app

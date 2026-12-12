@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useApp';
+import { Icon } from './Icon';
 
 /** Full-screen alert after an urgent message. Carer taps to acknowledge. */
 export function AlarmOverlay() {
@@ -14,7 +15,7 @@ export function AlarmOverlay() {
       aria-label="Urgent message"
       className="overlay alarm-pulse fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-[var(--urgent)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-white"
     >
-      <span aria-hidden className="text-[3.5rem]">🚨</span>
+      <Icon name="siren" className="text-[3.5rem]" />
       <p className="max-w-3xl text-[clamp(2rem,7vw,4.5rem)] font-black leading-[1.05] tracking-tight">{alarm}</p>
       {settings.patientName && <p className="text-[1.5rem] font-semibold opacity-90">— {settings.patientName}</p>}
       <button
@@ -24,7 +25,7 @@ export function AlarmOverlay() {
         onClick={dismissAlarm}
         className="key mt-4 w-full max-w-sm border-transparent bg-white py-5 text-[1.4rem] font-extrabold text-[var(--urgent)]"
       >
-        ✓ I’m here — stop alarm
+        <span className="inline-flex items-center gap-2"><Icon name="check" /> I’m here — stop alarm</span>
       </button>
     </div>
   );
@@ -59,7 +60,7 @@ export function PartnerView({ onClose }: { onClose: () => void }) {
       </p>
       <div className="grid grid-cols-2 gap-3">
         <button type="button" data-scan onClick={() => setFlip((f) => !f)} className="key border-black/15 bg-white py-4 text-[1.2rem] text-black">
-          ⇅ Flip
+          <span className="inline-flex items-center gap-2"><Icon name="arrow-up-down" /> Flip</span>
         </button>
         <button type="button" data-scan autoFocus onClick={onClose} className="key border-transparent bg-black py-4 text-[1.2rem] text-white">
           Close
@@ -74,7 +75,7 @@ export function History() {
   if (history.length === 0) {
     return (
       <div className="card grid place-items-center gap-2 p-10 text-center text-[var(--muted)]">
-        <span aria-hidden className="text-[2.5em]">🕘</span>
+        <Icon name="history" className="text-[2.5em]" />
         {settings.lang === 'hi' ? 'अभी तक कुछ नहीं बोला गया।' : 'Nothing has been said yet.'}
       </div>
     );

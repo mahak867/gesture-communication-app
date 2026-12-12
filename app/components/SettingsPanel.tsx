@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { useAiAvailable } from '../hooks/useAiAvailable';
 import { useApp } from '../hooks/useApp';
 import { speak, speechSupported } from '../lib/speech';
 import { LANGS } from '../lib/vocab';
@@ -21,6 +22,7 @@ const input = 'min-h-12 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(-
 export function SettingsPanel() {
   const { settings: s, setSettings } = useApp();
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const aiAvailable = useAiAvailable();
 
   useEffect(() => {
     if (!speechSupported()) return;
@@ -115,9 +117,24 @@ export function SettingsPanel() {
         <input className={input} value={s.patientName} maxLength={60} onChange={(e) => setSettings({ patientName: e.target.value })} />
       </Row>
 
-      <Row label="AI sentence suggestions (optional)" hint="Needs Ollama running on the computer serving this app. Off by default; nothing is sent to the internet.">
-        <input type="checkbox" className="h-7 w-7 accent-[var(--accent)]" checked={s.aiSuggestions} onChange={(e) => setSettings({ aiSuggestions: e.target.checked })} />
-      </Row>
+      {aiAvailable !== false ? (
+        <Row label="AI sentence suggestions (optional)" hint="Uses the Ollama server on the computer serving this app. Off by default; nothing is sent to the internet.">
+          <input
+            type="checkbox"
+            className="h-7 w-7 accent-[var(--accent)]"
+            checked={s.aiSuggestions}
+            disabled={aiAvailable === null}
+            onChange={(e) => setSettings({ aiSuggestions: e.target.checked })}
+          />
+        </Row>
+      ) : (
+        <div className="card flex flex-col gap-1.5 p-4">
+          <span className="font-semibold">AI sentence suggestions</span>
+          <span className="text-[0.85em] text-[var(--muted)]">
+            Not available here: this server has no local AI. To use it, run GestureTalk on your own computer with Ollama installed (see the README).
+          </span>
+        </div>
+      )}
     </div>
   );
 }

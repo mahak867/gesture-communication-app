@@ -9,6 +9,7 @@ import { SAMPLES_PER_SIGN, type Sign } from '../lib/profiles';
 import { DemoPad } from './DemoPad';
 import { HandViz } from './HandViz';
 import { Sheet } from './Sheet';
+import { Icon } from './Icon';
 
 /**
  * Teach a sign by doing it a few times. Each attempt is checked against the
@@ -79,7 +80,7 @@ export function RecordSign({ sign, onClose }: { sign: Sign; onClose: () => void 
             </span>
           ))}
         </div>
-        {warning && <p role="status" className="rounded-xl bg-[var(--tint-feel)] p-3 text-[0.92em]">⚠️ {warning}</p>}
+        {warning && <p role="status" className="rounded-xl bg-[var(--tint-feel)] p-3 text-[0.92em]"><Icon name="triangle-alert" className="mr-1.5" />{warning}</p>}
 
         <DemoPad compact />
 

@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useAiAvailable } from '../hooks/useAiAvailable';
 import { useApp } from '../hooks/useApp';
 import { applySuggestion, predict } from '../lib/prediction';
+import { Icon } from './Icon';
 import { Key } from './Key';
 
 const LAYOUTS = {
@@ -14,7 +16,8 @@ export function Keyboard() {
   const { message, setMessage, learned, settings } = useApp();
   const [layout, setLayout] = useState<keyof typeof LAYOUTS>('abc');
   const words = useMemo(() => predict(message, learned), [message, learned]);
-  const ai = useAiSuggestions(message, settings.aiSuggestions, settings.lang);
+  const aiAvailable = useAiAvailable();
+  const ai = useAiSuggestions(message, settings.aiSuggestions && aiAvailable === true, settings.lang);
 
   const type = (s: string) => setMessage((m) => m + s);
 
@@ -32,7 +35,7 @@ export function Keyboard() {
         <div className="flex flex-col gap-2" aria-label="Sentence suggestions from local AI">
           {ai.map((s) => (
             <Key key={s} label={`Use sentence: ${s}`} variant="tint-talk" className="px-3 py-2.5 text-left" onActivate={() => setMessage(s)}>
-              ✨ {s}
+              <Icon name="sparkles" className="mr-1.5" />{s}
             </Key>
           ))}
         </div>
@@ -58,8 +61,8 @@ export function Keyboard() {
         <Key label="Question mark" className="py-3 text-[1.3em]" onActivate={() => type('? ')}>
           ?
         </Key>
-        <Key label="Delete letter" className="py-3 text-[1.3em]" onActivate={() => setMessage((m) => m.slice(0, -1))}>
-          ⌫
+        <Key label="Delete letter" className="grid place-items-center py-3 text-[1.3em]" onActivate={() => setMessage((m) => m.slice(0, -1))}>
+          <Icon name="delete" />
         </Key>
       </div>
 
