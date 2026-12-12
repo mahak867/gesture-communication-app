@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { useAiAvailable } from '../hooks/useAiAvailable';
 import { useApp } from '../hooks/useApp';
 import { speak, speechSupported } from '../lib/speech';
 import { LANGS } from '../lib/vocab';
@@ -8,7 +9,7 @@ import type { Activation } from '../lib/settings';
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="card flex flex-col gap-1.5 p-4">
+    <label className="card flex min-w-0 flex-col gap-1.5 p-4">
       <span className="font-semibold">{label}</span>
       {hint && <span className="text-[0.85em] text-[var(--muted)]">{hint}</span>}
       {children}
@@ -16,11 +17,12 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-const input = 'min-h-12 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface-2)] px-3 text-[var(--fg)]';
+const input = 'w-full min-w-0 min-h-12 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface-2)] px-3 text-[var(--fg)]';
 
 export function SettingsPanel() {
   const { settings: s, setSettings } = useApp();
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const aiAvailable = useAiAvailable();
 
   useEffect(() => {
     if (!speechSupported()) return;
@@ -33,7 +35,7 @@ export function SettingsPanel() {
   const langVoices = voices.filter((v) => v.lang.toLowerCase().startsWith(s.lang));
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
       <Row label="Language">
         <select className={input} value={s.lang} onChange={(e) => setSettings({ lang: e.target.value as 'en' | 'hi', voiceURI: '' })}>
           {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
@@ -115,9 +117,24 @@ export function SettingsPanel() {
         <input className={input} value={s.patientName} maxLength={60} onChange={(e) => setSettings({ patientName: e.target.value })} />
       </Row>
 
-      <Row label="AI sentence suggestions (optional)" hint="Needs Ollama running on the computer serving this app. Off by default; nothing is sent to the internet.">
-        <input type="checkbox" className="h-7 w-7 accent-[var(--accent)]" checked={s.aiSuggestions} onChange={(e) => setSettings({ aiSuggestions: e.target.checked })} />
-      </Row>
+      {aiAvailable !== false ? (
+        <Row label="AI sentence suggestions (optional)" hint="Uses the Ollama server on the computer serving this app. Off by default; nothing is sent to the internet.">
+          <input
+            type="checkbox"
+            className="h-7 w-7 accent-[var(--accent)]"
+            checked={s.aiSuggestions}
+            disabled={aiAvailable === null}
+            onChange={(e) => setSettings({ aiSuggestions: e.target.checked })}
+          />
+        </Row>
+      ) : (
+        <div className="card flex flex-col gap-1.5 p-4">
+          <span className="font-semibold">AI sentence suggestions</span>
+          <span className="text-[0.85em] text-[var(--muted)]">
+            Not available here: this server has no local AI. To use it, run GestureTalk on your own computer with Ollama installed (see the README).
+          </span>
+        </div>
+      )}
     </div>
   );
 }

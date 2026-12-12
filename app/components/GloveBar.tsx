@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useGlove } from '../hooks/useGlove';
 import { useProfiles } from '../hooks/useProfiles';
+import { Icon } from './Icon';
 
 /** Header pill showing glove state; opens a sheet to connect the real glove or the demo glove. */
 export function GloveBar() {
@@ -25,10 +26,10 @@ export function GloveBar() {
         aria-label={`Glove: ${label}`}
         onClick={() => setOpen(true)}
       >
-        <span aria-hidden>🧤</span>
+        <Icon name="hand" />
         <span className={dot} aria-hidden />
         <span className="whitespace-nowrap">{label}</span>
-        {battery != null && battery < 20 && source === 'ble' && <span className="text-[var(--urgent)]">🔋!</span>}
+        {battery != null && battery < 20 && source === 'ble' && <Icon name="battery-low" className="text-[var(--urgent)]" />}
       </button>
 
       {open && (
@@ -65,13 +66,13 @@ export function GloveBar() {
                     disabled={!bleSupported || status === 'connecting'}
                     onClick={async () => { await connectBle(); setOpen(false); }}
                   >
-                    🧤 Connect GestureTalk glove
+                    <span className="inline-flex items-center gap-2"><Icon name="bluetooth" /> Connect GestureTalk glove</span>
                   </button>
                   {!bleSupported && (
                     <p className="text-[0.85em] text-[var(--muted)]">This browser has no Bluetooth. Use Chrome or Edge on Android, Windows, macOS or ChromeOS.</p>
                   )}
                   <button type="button" className="key py-4" onClick={() => { startDemo(); setOpen(false); }}>
-                    ✨ Try the demo glove (no hardware)
+                    <span className="inline-flex items-center gap-2"><Icon name="sparkles" /> Try the demo glove (no hardware)</span>
                   </button>
                 </>
               )}
