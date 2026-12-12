@@ -86,7 +86,7 @@ export function TranslateView({ onShow, goSigns, onTour }: { onShow: () => void;
 
 function ToolKey({ icon, label, text, dim, onActivate }: { icon: IconName; label: string; text: string; dim?: boolean; onActivate: () => void }) {
   return (
-    <Key label={label} variant="soft" className={`flex flex-col items-center justify-center gap-1 py-2 ${dim ? 'opacity-50' : ''}`} onActivate={onActivate}>
+    <Key label={label} variant="soft" className={`flex flex-col items-center justify-center gap-1 py-2 ${dim ? 'key--dim' : ''}`} onActivate={onActivate}>
       <Icon name={icon} className="text-[1.2em]" />
       <span className="text-[0.72em]">{text}</span>
     </Key>

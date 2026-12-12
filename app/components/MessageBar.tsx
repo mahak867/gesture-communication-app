@@ -29,13 +29,13 @@ export function MessageBar({ onShow }: { onShow: () => void }) {
         <Key
           label="Delete last word"
           variant="soft"
-          className={`flex flex-col items-center gap-1 py-3 ${empty ? 'opacity-50' : ''}`}
+          className={`flex flex-col items-center gap-1 py-3 ${empty ? 'key--dim' : ''}`}
           onActivate={() => setMessage((m) => m.trimEnd().replace(/\S+$/u, ''))}
         >
           <Icon name="delete" className="text-[1.2em]" />
           <span className="text-[0.75em]">{hi ? 'शब्द' : 'Word'}</span>
         </Key>
-        <Key label="Clear message" variant="soft" className={`flex flex-col items-center gap-1 py-3 ${empty ? 'opacity-50' : ''}`} onActivate={() => setMessage('')}>
+        <Key label="Clear message" variant="soft" className={`flex flex-col items-center gap-1 py-3 ${empty ? 'key--dim' : ''}`} onActivate={() => setMessage('')}>
           <Icon name="x" className="text-[1.2em]" />
           <span className="text-[0.75em]">{hi ? 'साफ़' : 'Clear'}</span>
         </Key>

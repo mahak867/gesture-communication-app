@@ -27,6 +27,19 @@ const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!o
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     check(bad.length === 0, `accessibility (${where})${bad.length ? ': ' + bad.map((v) => `${v.id} ×${v.nodes.length}`).join(', ') : ''}`);
+    for (const v of bad) for (const n of v.nodes) console.log(`    ${v.id}: ${n.target.join(' ')} — ${n.failureSummary.replace(/\s+/g, ' ')}`);
+  };
+  // The page must never be wider than the phone: sideways overflow breaks the fixed tab bar.
+  const noOverflow = async (where) => {
+    const r = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      const wide = [...document.querySelectorAll('body *')]
+        .filter((el) => el.getBoundingClientRect().right > w + 1)
+        .slice(0, 5)
+        .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 3).join('.')} (${Math.round(el.getBoundingClientRect().right)}px)`);
+      return { w, sw: document.documentElement.scrollWidth, wide };
+    });
+    check(r.sw <= r.w, `no sideways overflow on ${where}${r.sw > r.w ? `: ${r.sw}px > ${r.w}px; ${r.wide.join(', ')}` : ''}`);
   };
 
   await page.goto(URL);
@@ -90,6 +103,7 @@ const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!o
   // Help must be one tap away on every screen, not only where the quick answers are.
   for (const screen of ['Translate', 'Signs', 'Board', 'History', 'Settings']) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: screen }).click();
+    await noOverflow(screen);
     if (screen === 'Settings') await axe('settings');
     await btn('Call for help now').click();
     const raised = await page.getByRole('alertdialog').isVisible();
