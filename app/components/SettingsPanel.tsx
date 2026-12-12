@@ -9,7 +9,7 @@ import type { Activation } from '../lib/settings';
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="card flex flex-col gap-1.5 p-4">
+    <label className="card flex min-w-0 flex-col gap-1.5 p-4">
       <span className="font-semibold">{label}</span>
       {hint && <span className="text-[0.85em] text-[var(--muted)]">{hint}</span>}
       {children}
@@ -17,7 +17,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-const input = 'min-h-12 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface-2)] px-3 text-[var(--fg)]';
+const input = 'w-full min-w-0 min-h-12 rounded-xl border-[1.5px] border-[var(--line)] bg-[var(--surface-2)] px-3 text-[var(--fg)]';
 
 export function SettingsPanel() {
   const { settings: s, setSettings } = useApp();
@@ -35,7 +35,7 @@ export function SettingsPanel() {
   const langVoices = voices.filter((v) => v.lang.toLowerCase().startsWith(s.lang));
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
       <Row label="Language">
         <select className={input} value={s.lang} onChange={(e) => setSettings({ lang: e.target.value as 'en' | 'hi', voiceURI: '' })}>
           {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}

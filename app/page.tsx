@@ -113,7 +113,7 @@ function Shell() {
           {tab === 'board' && <BoardView onShow={show} />}
           {tab === 'history' && <History />}
           {tab === 'settings' && (
-            <div className="grid gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
               <ProfilesPanel />
               <SettingsPanel />
               <p className="text-center text-[0.85em] text-[var(--muted)]">
